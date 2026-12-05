@@ -63,7 +63,8 @@ compose.yaml        local runtime
 | Backend build + all tests | `cd backend && ./mvnw verify` |
 | Format Java | `cd backend && ./mvnw spring-javaformat:apply` |
 | Frontend tests | `cd frontend && npm test` |
-| E2E | `cd frontend && npx playwright test` |
+| E2E (UI scenarios) | `cd frontend && npm run e2e` (`npm run e2e:wip` for `@wip`) |
+| API scenarios only | `cd backend && ./mvnw test -Dtest=CucumberTests` |
 | Run everything | `docker compose up --build` |
 
 > **Cloud sessions cannot reach Maven Central.** When working from a cloud session, push the branch and
