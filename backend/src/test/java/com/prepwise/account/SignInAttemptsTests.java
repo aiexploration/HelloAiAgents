@@ -3,10 +3,14 @@ package com.prepwise.account;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.prepwise.MutableClock;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.data.domain.Limit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -58,6 +62,20 @@ class SignInAttemptsTests {
 	}
 
 	@Test
+	void pauseLastsFifteenMinutesFromTheFifthFailure() {
+		recordFailuresAtMinutes(0, 1, 2, 3, 14);
+		this.clock.setInstant(START.plus(Duration.ofMinutes(20)));
+		assertThat(this.attempts.isPaused(EMAIL)).isTrue();
+	}
+
+	@Test
+	void pauseEndsFifteenMinutesAfterTheFifthFailure() {
+		recordFailuresAtMinutes(0, 1, 2, 3, 14);
+		this.clock.setInstant(START.plus(Duration.ofMinutes(29)).plusSeconds(1));
+		assertThat(this.attempts.isPaused(EMAIL)).isFalse();
+	}
+
+	@Test
 	void failuresOlderThanFifteenMinutesDoNotCount() {
 		recordFailures(EMAIL, 4);
 		this.clock.setInstant(START.plus(Duration.ofMinutes(16)));
@@ -73,9 +91,9 @@ class SignInAttemptsTests {
 	}
 
 	@Test
-	void recordFailureDeletesExpiredFailures() {
+	void recordFailureDeletesFailuresOlderThanThirtyMinutes() {
 		recordFailures(EMAIL, 5);
-		this.clock.setInstant(START.plus(Duration.ofMinutes(20)));
+		this.clock.setInstant(START.plus(Duration.ofMinutes(31)));
 		this.attempts.recordFailure("someone@example.com");
 		assertThat(this.failures.findByEmail(EMAIL)).isEmpty();
 	}
@@ -83,6 +101,13 @@ class SignInAttemptsTests {
 	private void recordFailures(String email, int times) {
 		for (int i = 0; i < times; i++) {
 			this.attempts.recordFailure(email);
+		}
+	}
+
+	private void recordFailuresAtMinutes(int... minutes) {
+		for (int minute : minutes) {
+			this.clock.setInstant(START.plus(Duration.ofMinutes(minute)));
+			this.attempts.recordFailure(EMAIL);
 		}
 	}
 
@@ -102,6 +127,13 @@ class SignInAttemptsTests {
 		@Override
 		public List<SignInFailure> findByEmail(String email) {
 			return this.failures.stream().filter((failure) -> failure.getEmail().equals(email)).toList();
+		}
+
+		@Override
+		public List<SignInFailure> findByEmailOrderByFailedAtDesc(String email, Limit limit) {
+			Comparator<SignInFailure> newestFirst = Comparator.comparing(SignInFailure::getFailedAt).reversed();
+			Stream<SignInFailure> forEmail = findByEmail(email).stream().sorted(newestFirst);
+			return forEmail.limit(limit.max()).toList();
 		}
 
 		@Override

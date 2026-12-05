@@ -44,7 +44,7 @@ public class ParentSignInSteps {
 
 	private static final Pattern CHILD = Pattern.compile("(\\p{L}+) in Year (\\d+)");
 
-	private static final Pattern NAME_LIST_SEPARATOR = Pattern.compile("\\s*,\\s*|\\s+and\\s+");
+	private static final Pattern NAME_LIST_SEPARATOR = Pattern.compile(" and ");
 
 	private static final String WRONG_PASSWORD = "definitely-not-the-password";
 
@@ -158,6 +158,7 @@ public class ParentSignInSteps {
 
 	@When("{word} signs out")
 	public void signsOut(String name) {
+		assertThat(this.parentIds).as("%s must be a parent in this scenario", name).containsKey(name);
 		this.session.post(SIGN_OUT_PATH);
 	}
 
@@ -174,7 +175,7 @@ public class ParentSignInSteps {
 		assertThat(dashboard.statusCode()).as("dashboard response: %s", dashboard.body()).isEqualTo(200);
 	}
 
-	@Then("^the dashboard shows (.+)$")
+	@Then("^the dashboard shows (\\p{L}+(?: and \\p{L}+)*)$")
 	public void theDashboardShows(String names) {
 		HttpResponse<String> dashboard = this.session.get(DASHBOARD_PATH);
 		assertThat(dashboard.statusCode()).as("dashboard response: %s", dashboard.body()).isEqualTo(200);
@@ -213,10 +214,10 @@ public class ParentSignInSteps {
 	}
 
 	private void createParentAccount(String name, String email, String password) {
-		String sql = "INSERT INTO parent_account (email, password_hash, display_name) VALUES (?, ?, ?) RETURNING id";
+		String sql = "INSERT INTO parent_account (email, password_hash) VALUES (?, ?) RETURNING id";
 		String normalisedEmail = email.trim().toLowerCase(Locale.ROOT);
 		String passwordHash = this.passwordEncoder.encode(password);
-		Long id = this.jdbc.queryForObject(sql, Long.class, normalisedEmail, passwordHash, name);
+		Long id = this.jdbc.queryForObject(sql, Long.class, normalisedEmail, passwordHash);
 		this.parentIds.put(name, id);
 		this.passwords.put(name, password);
 	}

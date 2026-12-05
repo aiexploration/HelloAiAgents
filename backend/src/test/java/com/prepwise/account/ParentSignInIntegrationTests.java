@@ -9,6 +9,7 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.jayway.jsonpath.JsonPath;
 import com.prepwise.MutableClock;
@@ -17,17 +18,21 @@ import com.prepwise.TestcontainersConfiguration;
 import com.prepwise.bdd.ApiSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Integration tests for parent sign-in, sign-out and the parent session over HTTP.
@@ -88,6 +93,28 @@ class ParentSignInIntegrationTests {
 		assertThat(detailOf(wrongPassword)).isEqualTo("Email or password is incorrect");
 	}
 
+	@ParameterizedTest
+	@MethodSource("incompleteCredentials")
+	void incompleteCredentialsAreRejectedLikeWrongOnesWithoutRecordingAFailure(String json) {
+		String wrongPasswordBody = signIn(new ApiSession(this.port), SAM_EMAIL, "not-sams-password").body();
+		this.jdbc.update("DELETE FROM parent_sign_in_failure");
+		HttpResponse<String> response = new ApiSession(this.port).postJson(SIGN_IN, json);
+		assertThat(response.statusCode()).isEqualTo(401);
+		assertThat(response.body()).isEqualTo(wrongPasswordBody);
+		assertThat(this.jdbc.queryForObject("SELECT count(*) FROM parent_sign_in_failure", Long.class)).isZero();
+	}
+
+	@Test
+	void requestsOutsideTheApiAreRefused() {
+		assertThat(new ApiSession(this.port).get("/not-an-endpoint").statusCode()).isEqualTo(401);
+	}
+
+	@Test
+	void parentEmailsAreStoredInLowerCase() {
+		Class<DataIntegrityViolationException> rejected = DataIntegrityViolationException.class;
+		assertThatExceptionOfType(rejected).isThrownBy(() -> createParent("Leo@Example.com", SAM_PASSWORD));
+	}
+
 	@Test
 	void signInWithoutCsrfTokenIsForbidden() throws IOException, InterruptedException {
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + SIGN_IN))
@@ -125,8 +152,8 @@ class ParentSignInIntegrationTests {
 	}
 
 	private long createParent(String email, String password) {
-		String sql = "INSERT INTO parent_account (email, password_hash, display_name) VALUES (?, ?, ?) RETURNING id";
-		Long id = this.jdbc.queryForObject(sql, Long.class, email, this.passwordEncoder.encode(password), "Parent");
+		String sql = "INSERT INTO parent_account (email, password_hash) VALUES (?, ?) RETURNING id";
+		Long id = this.jdbc.queryForObject(sql, Long.class, email, this.passwordEncoder.encode(password));
 		assertThat(id).isNotNull();
 		return id;
 	}
@@ -134,6 +161,14 @@ class ParentSignInIntegrationTests {
 	private void addChild(long parentId, String nickname, int yearGroup) {
 		String sql = "INSERT INTO child (parent_id, nickname, year_group) VALUES (?, ?, ?)";
 		this.jdbc.update(sql, parentId, nickname, yearGroup);
+	}
+
+	static Stream<String> incompleteCredentials() {
+		String missingEmail = "{\"password\":\"" + SAM_PASSWORD + "\"}";
+		String blankPassword = credentials(SAM_EMAIL, " ");
+		String overLongEmail = credentials("a".repeat(250) + "@example.com", SAM_PASSWORD);
+		String overLongPassword = credentials(SAM_EMAIL, "p".repeat(1001));
+		return Stream.of(missingEmail, blankPassword, overLongEmail, overLongPassword);
 	}
 
 	private static HttpResponse<String> signIn(ApiSession session, String email, String password) {
