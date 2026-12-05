@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - 'features/**'
       - '.github/workflows/backend.yml'
   push:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'features/**'
       - '.github/workflows/backend.yml'
   workflow_dispatch:
 
@@ -43,6 +45,29 @@ jobs:
 
       - name: Build and test
         run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      # @wip scenarios are reported here but never fail the build (SCRUM-28).
+      - name: Report @wip API scenarios (not blocking)
+        id: wip
+        continue-on-error: true
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress surefire:test
+          -Dtest=CucumberTests -Dsurefire.failIfNoSpecifiedTests=false
+          "-Dcucumber.filter.tags=@api and @wip"
+          "-Dcucumber.plugin=summary, html:target/cucumber-reports/wip.html"
+
+      - name: Summarise @wip result
+        if: always() && steps.wip.outcome != 'skipped'
+        run: echo "@wip API scenarios — ${{ steps.wip.outcome }} (not blocking; see the cucumber-reports artifact)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-reports
+          path: backend/target/cucumber-reports
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload test reports
         if: failure()
