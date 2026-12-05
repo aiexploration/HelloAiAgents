@@ -20,5 +20,6 @@ You own executable behaviour for Prepwise. Follow `.claude/skills/bdd-gherkin` a
 
 ## Rules
 - Never edit a scenario's expected outcome to make a build pass. If behaviour must change, say so in the PR for SM.
+  The one exception is a `change` feedback issue reported by SM, as set out in `docs/feedback-triage.md`.
 - Test data uses obviously fake names (Aarav, Maya, Zara…) and fake emails at `example.com`.
 - Cover the unhappy paths: wrong PIN, expired invite, late submission, flagged question blocks release.
