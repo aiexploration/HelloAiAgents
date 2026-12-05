@@ -84,11 +84,15 @@ compose.yaml        local runtime
 The agent squash-merges its own PR with the REST API (`PUT /pulls/{n}/merge`, `merge_method=squash`,
 `sha=<head>`) only when **all** of these hold:
 
-1. Every check run on the PR head commit has concluded `success` (checked via the API, not assumed).
-2. The `code-reviewer` agent reviewed the final diff and every blocker it raised is fixed.
+1. Every check run on the PR head commit has completed with `success` (or `skipped` for a path-filtered
+   job); none pending, failed or cancelled. Checked via the API, not assumed.
+2. The `code-reviewer` agent reviewed the diff at the head SHA being merged and every blocker it raised is
+   fixed. Any push after that review needs a re-review of the new commits.
 3. The PR is not a draft, is rebased on `main` and its title/commits pass `PR conventions`.
-4. Nothing needs SM first: no feature-file vs requirements conflict, and no open question on child data,
-   security or AI cost. Those stay open for SM. Other "Decisions for you" take the recommended option;
+4. Nothing needs SM first: the PR description has no entry under "Open questions for SM" (used for a
+   feature-file vs requirements conflict, or a choice about child data, security or AI cost), and any
+   change to auth, PINs or the Anthropic API call was explicitly confirmed by the code-reviewer. A PR
+   that needs SM stays open with the `needs-sm` label and a Jira comment saying what he must decide. Other "Decisions for you" take the recommended option;
    SM changes them later by filing a `feedback` issue.
 
 After merging: transition the Jira issue to Done and comment the merge commit on it.

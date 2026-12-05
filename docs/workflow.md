@@ -33,7 +33,7 @@ backend / frontend engineers ── TDD: failing unit test → code → refactor
 CI (GitHub Actions) ── build, format check, unit, Cucumber, Playwright
    │
    ▼
-code-reviewer ── independent review; findings fixed before PR is marked ready
+code-reviewer ── independent review of the head SHA; blockers fixed before merge
    │
    ▼
 Pull request ── agent squash-merges once the merge gate in CLAUDE.md passes
