@@ -18,9 +18,9 @@ watching, one story at a time. It is the "Daily loop" in [workflow.md](workflow.
    waits on CI for longer than that without pushing can overlap the next one.)
 2. **Housekeeping.** Issues that are In Progress and whose `feature/<KEY>` PR is merged move to Done.
 3. **Finish open work first.** An open `feature/SCRUM-*` PR gets SM's comments addressed, red CI fixed and
-   a code-reviewer pass on the head SHA, and is then merged through the gate. If it can't be merged this
-   run, the run ends there. A PR labelled `needs-sm` is left alone until SM answers on the PR or the
-   Jira issue. Only comments by SM count (see [workflow.md](workflow.md#daily-loop-from-phase-5)).
+   a code-reviewer pass on the head SHA, and is then merged through the gate. If such a PR (one without
+   `needs-sm`) can't be merged this run, the run ends there. A PR labelled `needs-sm` is left alone until
+   SM answers on the PR or the Jira issue, and the run carries on to the next story. Only comments by SM count (see [workflow.md](workflow.md#daily-loop-from-phase-5)).
 4. **Next story.** First `feedback` issues, then any other To Do issue labelled `prepwise`, highest
    priority first, then lowest key:
 
