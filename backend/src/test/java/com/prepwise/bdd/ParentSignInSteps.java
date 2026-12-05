@@ -103,8 +103,7 @@ public class ParentSignInSteps {
 		Matcher matcher = CHILD.matcher(children);
 		int count = 0;
 		while (matcher.find()) {
-			this.jdbc.update("INSERT INTO child (parent_id, nickname, year_group) VALUES (?, ?, ?)", parentId,
-					matcher.group(1), Integer.parseInt(matcher.group(2)));
+			addChild(parentId, matcher.group(1), Integer.parseInt(matcher.group(2)));
 			count++;
 		}
 		assertThat(count).as("children in '%s'", children).isPositive();
@@ -186,8 +185,8 @@ public class ParentSignInSteps {
 	@Then("he/she/they see(s) the message {string}")
 	public void seesTheMessage(String message) {
 		HttpResponse<String> response = this.session.lastResponse();
-		assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
-				(contentType) -> assertThat(contentType).startsWith("application/problem+json"));
+		String contentType = response.headers().firstValue("Content-Type").orElse("");
+		assertThat(contentType).startsWith("application/problem+json");
 		assertThat(detailOf(response)).isEqualTo(message);
 	}
 
@@ -214,11 +213,17 @@ public class ParentSignInSteps {
 	}
 
 	private void createParentAccount(String name, String email, String password) {
-		Long id = this.jdbc.queryForObject(
-				"INSERT INTO parent_account (email, password_hash, display_name) VALUES (?, ?, ?) RETURNING id",
-				Long.class, email.trim().toLowerCase(Locale.ROOT), this.passwordEncoder.encode(password), name);
+		String sql = "INSERT INTO parent_account (email, password_hash, display_name) VALUES (?, ?, ?) RETURNING id";
+		String normalisedEmail = email.trim().toLowerCase(Locale.ROOT);
+		String passwordHash = this.passwordEncoder.encode(password);
+		Long id = this.jdbc.queryForObject(sql, Long.class, normalisedEmail, passwordHash, name);
 		this.parentIds.put(name, id);
 		this.passwords.put(name, password);
+	}
+
+	private void addChild(Long parentId, String nickname, int yearGroup) {
+		String sql = "INSERT INTO child (parent_id, nickname, year_group) VALUES (?, ?, ?)";
+		this.jdbc.update(sql, parentId, nickname, yearGroup);
 	}
 
 	private void enterWrongPasswords(String email, int times, Instant lastAttempt) {
@@ -266,22 +271,7 @@ public class ParentSignInSteps {
 	}
 
 	private static String jsonString(String value) {
-		StringBuilder json = new StringBuilder("\"");
-		for (char ch : value.toCharArray()) {
-			switch (ch) {
-				case '"' -> json.append("\\\"");
-				case '\\' -> json.append("\\\\");
-				default -> {
-					if (ch < 0x20) {
-						json.append(String.format("\\u%04x", (int) ch));
-					}
-					else {
-						json.append(ch);
-					}
-				}
-			}
-		}
-		return json.append('"').toString();
+		return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
 	}
 
 }

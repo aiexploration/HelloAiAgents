@@ -38,24 +38,22 @@ class SignInController {
 
 	private final SecurityContextRepository securityContextRepository;
 
-	SignInController(AuthenticationManager authenticationManager, SignInAttempts attempts,
-			SecurityContextRepository securityContextRepository) {
-		this.authenticationManager = authenticationManager;
+	SignInController(AuthenticationManager manager, SignInAttempts attempts, SecurityContextRepository contexts) {
+		this.authenticationManager = manager;
 		this.attempts = attempts;
-		this.securityContextRepository = securityContextRepository;
+		this.securityContextRepository = contexts;
 	}
 
 	@PostMapping("/api/parent/sign-in")
-	ResponseEntity<ProblemDetail> signIn(@RequestBody Credentials credentials, HttpServletRequest request,
-			HttpServletResponse response) {
-		if (!credentials.isComplete()) {
+	ResponseEntity<?> signIn(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
+		if (!body.isComplete()) {
 			return problem(HttpStatus.UNAUTHORIZED, INCORRECT);
 		}
-		String email = ParentEmail.normalise(credentials.email());
+		String email = ParentEmail.normalise(body.email());
 		if (this.attempts.isPaused(email)) {
 			return problem(HttpStatus.TOO_MANY_REQUESTS, PAUSED);
 		}
-		Optional<Authentication> parent = authenticate(email, credentials.password());
+		Optional<Authentication> parent = authenticate(email, body.password());
 		if (parent.isEmpty()) {
 			this.attempts.recordFailure(email);
 			return problem(HttpStatus.UNAUTHORIZED, INCORRECT);

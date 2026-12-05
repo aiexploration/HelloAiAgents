@@ -55,8 +55,8 @@ public final class ApiSession {
 	}
 
 	/**
-	 * Send a {@code POST} request with a JSON body, after fetching a fresh CSRF token, and
-	 * remember the response.
+	 * Send a {@code POST} request with a JSON body, after fetching a fresh CSRF token,
+	 * and remember the response.
 	 * @param path the request path
 	 * @param json the JSON body
 	 * @return the response
@@ -98,8 +98,8 @@ public final class ApiSession {
 	private String fetchCsrfToken() {
 		HttpResponse<String> response = exchange(request("/api/csrf").GET().build());
 		if (response.statusCode() != 204) {
-			throw new IllegalStateException(
-					"Expected 204 from GET /api/csrf but got " + response.statusCode() + ": " + response.body());
+			String actual = response.statusCode() + ": " + response.body();
+			throw new IllegalStateException("Expected 204 from GET /api/csrf but got " + actual);
 		}
 		String fromResponse = csrfTokenFrom(response.headers().allValues("Set-Cookie"));
 		if (fromResponse != null) {
