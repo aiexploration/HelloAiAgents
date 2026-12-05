@@ -50,6 +50,7 @@ jobs:
       - name: Report @wip API scenarios (not blocking)
         id: wip
         continue-on-error: true
+        timeout-minutes: 5
         run: >-
           ./mvnw --batch-mode --no-transfer-progress surefire:test
           -Dtest=CucumberTests -Dsurefire.failIfNoSpecifiedTests=false
@@ -58,7 +59,7 @@ jobs:
 
       - name: Summarise @wip result
         if: always() && steps.wip.outcome != 'skipped'
-        run: echo "@wip API scenarios — ${{ steps.wip.outcome }} (not blocking; see the cucumber-reports artifact)" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "@wip API scenarios — ${{ steps.wip.outcome }} (not blocking; failure is expected while steps are undefined — see the cucumber-reports artifact)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Cucumber reports
         if: always()

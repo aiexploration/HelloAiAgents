@@ -17,7 +17,7 @@ const testDir = defineBddConfig({
 export default defineConfig({
   testDir,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env.CI && !wip ? 1 : 0,
   reporter: [['list'], ['html', { outputFolder: `playwright-report/${run}`, open: 'never' }]],
   use: {
     baseURL: 'http://localhost:4173',

@@ -88,11 +88,12 @@ jobs:
         id: wip
         if: always()
         continue-on-error: true
+        timeout-minutes: 5
         run: npm run e2e:wip
 
       - name: Summarise @wip result
         if: always() && steps.wip.outcome != 'skipped'
-        run: echo "@wip UI scenarios — ${{ steps.wip.outcome }} (not blocking; see the playwright-reports artifact)" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "@wip UI scenarios — ${{ steps.wip.outcome }} (not blocking; scenarios without steps are skipped — see the playwright-reports artifact)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Playwright reports
         if: always()
