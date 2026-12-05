@@ -1,4 +1,4 @@
-@R1 @wip
+@R1
 Feature: Parent sign-in
   Parents sign in with their email and password to manage their children,
   approve the weekly questions and see progress.
@@ -7,7 +7,7 @@ Feature: Parent sign-in
     Given Sam has a parent account with email "sam@example.com" and a password he chose
     And Sam's children are Aarav in Year 6 and Maya in Year 4
 
-  @api @ui
+  @api @ui @wip
   Scenario: Sam signs in with the right email and password
     When Sam signs in with email "sam@example.com" and his password
     Then he sees the parent dashboard
@@ -18,7 +18,7 @@ Feature: Parent sign-in
     When Sam signs in with email "Sam@Example.com" and his password
     Then he sees the parent dashboard
 
-  @api @ui
+  @api @ui @wip
   Scenario Outline: Wrong details do not reveal which part was wrong
     When someone signs in with email "<email>" and password "<password>"
     Then they see the message "Email or password is incorrect"
@@ -44,7 +44,7 @@ Feature: Parent sign-in
     When Sam signs in with email "sam@example.com" and his password
     Then he sees the parent dashboard
 
-  @api @ui
+  @api @ui @wip
   Scenario: Signing out ends the parent session
     Given Sam is signed in
     When Sam signs out
