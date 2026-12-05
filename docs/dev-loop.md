@@ -14,11 +14,13 @@ watching, one story at a time. It is the "Daily loop" in [workflow.md](workflow.
 ## What a run does
 
 1. **Concurrency guard.** If an open PR or a remote `feature/SCRUM-*` branch got a push in the last
-   45 minutes, another run is still working, so this run stops quietly.
+   45 minutes, another run is still working, so this run stops quietly. (This is a heuristic: a run that
+   waits on CI for longer than that without pushing can overlap the next one.)
 2. **Housekeeping.** Issues that are In Progress and whose `feature/<KEY>` PR is merged move to Done.
 3. **Finish open work first.** An open `feature/SCRUM-*` PR gets SM's comments addressed, red CI fixed and
-   a code-reviewer pass on the head SHA, and is then merged through the gate. A PR labelled `needs-sm`
-   is left alone until SM answers on the PR or the Jira issue.
+   a code-reviewer pass on the head SHA, and is then merged through the gate. If it can't be merged this
+   run, the run ends there. A PR labelled `needs-sm` is left alone until SM answers on the PR or the
+   Jira issue. Only comments by SM count (see [workflow.md](workflow.md#daily-loop-from-phase-5)).
 4. **Next story.** First `feedback` issues, then any other To Do issue labelled `prepwise`, highest
    priority first, then lowest key:
 
@@ -40,16 +42,20 @@ watching, one story at a time. It is the "Daily loop" in [workflow.md](workflow.
 
 - Answering a `needs-sm` PR (on the PR or its Jira issue). The next run applies the answer and merges.
 - Stories the loop skips because only he can do them (for example Tailscale and the self-hosted runner
-  for SCRUM-30, or the `ANTHROPIC_API_KEY` secret for SCRUM-16). Moving one back to To Do with a comment
-  once it's done lets the loop pick it up.
-- Changing merged work: file a Jira issue labelled `feedback` and `prepwise`. The loop takes feedback first.
+  for SCRUM-30, or the `ANTHROPIC_API_KEY` secret for SCRUM-16). These stay in To Do; a comment saying
+  it's done is enough, because every run looks at To Do again.
+- Changing merged work: file a Jira issue labelled `feedback` and `prepwise` (the loop ignores issues
+  without `prepwise`). The loop takes feedback first.
+- Re-enabling the task after it has stopped itself, if new work is filed after the backlog emptied.
 
 ## Pausing or changing it
 
 Pause, resume or edit the task in SM's Claude scheduled tasks. The prompt below is a copy of the stored
 prompt, so a change can be reviewed in a PR and the task recreated if it's lost. **When the stored
-prompt changes, update this copy in the same week (and the other way round).** If the copy and
-CLAUDE.md disagree, CLAUDE.md wins: the prompt itself says so.
+prompt changes, update this copy in the same change (and the other way round).** If the copy
+disagrees with CLAUDE.md or workflow.md, those win: the prompt itself says so. workflow.md adds two
+rules the stored prompt doesn't spell out: only SM's comments count, and a run that can't merge its
+open PR ends instead of starting another story.
 
 ## Stored prompt (copy, 2026-12-05)
 
