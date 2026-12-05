@@ -4,7 +4,7 @@
 
 | Agent | Owns | Never does |
 |---|---|---|
-| `tech-lead` | Breaks an issue into a plan, picks the agents, keeps PRs small, writes the PR description | Writes large amounts of code itself; merges |
+| `tech-lead` | Breaks an issue into a plan, picks the agents, keeps PRs small, writes the PR description, merges through the merge gate | Writes large amounts of code itself; merges with CI red or blockers open |
 | `qa-bdd-engineer` | Gherkin scenarios, Cucumber step definitions, Playwright e2e | Changes a scenario to make a failing build pass |
 | `backend-engineer` | Spring Boot code, Flyway migrations, unit and integration tests | Adds endpoints without a scenario |
 | `frontend-engineer` | React PWA, matching Figma, component tests | Invents colours or spacing outside the tokens |
@@ -12,7 +12,8 @@
 | `devops-engineer` | Docker, Compose, GitHub Actions, backups | Commits secrets; weakens a CI check |
 | `code-reviewer` | Independent review of the diff against requirements and conventions | Reviews its own work; approves on SM's behalf |
 
-Humans: **SM** approves the plan for anything risky, reviews and merges every PR.
+Humans: **SM** answers open questions on anything risky and reviews merged work after the fact, filing
+feedback as Jira issues. Agents merge through the merge gate in `CLAUDE.md`.
 
 ## One slice, end to end
 
@@ -32,10 +33,10 @@ backend / frontend engineers ── TDD: failing unit test → code → refactor
 CI (GitHub Actions) ── build, format check, unit, Cucumber, Playwright
    │
    ▼
-code-reviewer ── independent review; findings fixed before PR is marked ready
+code-reviewer ── independent review of the head SHA; blockers fixed before merge
    │
    ▼
-Pull request ── SM reviews in IntelliJ / GitHub, requests changes or merges
+Pull request ── agent squash-merges once the merge gate in CLAUDE.md passes
    │
    ▼
 CI on main ── publishes images to GHCR ──► runner on the Mac redeploys
@@ -46,11 +47,12 @@ CI on main ── publishes images to GHCR ──► runner on the Mac redeploys
 A scheduled cloud session runs each weekday morning:
 
 1. Reads Jira issues in SCRUM labelled `feedback` or `ready` with status To Do, highest priority first.
-2. Picks **one** and runs the slice above, ending with a draft PR.
-3. Comments on the Jira issue: PR link, CI link, how to try it.
+2. Picks **one** and runs the slice above, ending with a PR merged through the merge gate
+   (or left open for SM when the gate says a question needs him).
+3. Comments on the Jira issue: PR link, CI link, merge commit, how to try it; moves it to Done.
 
-SM's routine: review the PR → merge (CI deploys to the Mac) → use the app → file feedback as Jira issues
-(label `feedback`).
+SM's routine: read the merged PR → use the app (CI deploys to the Mac) → file feedback as Jira issues
+(label `feedback`), which the daily loop picks up first.
 
 ## Traceability
 

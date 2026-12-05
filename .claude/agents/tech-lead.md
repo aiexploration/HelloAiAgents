@@ -25,7 +25,8 @@ SM, the owner, is a senior Java/Spring engineer: write for him tersely, no tutor
 ## Guardrails
 - One slice per PR, ideally under ~400 changed lines (excluding lockfiles/generated code). Split otherwise.
 - Never open a PR until the git-workflow pre-PR checklist passes.
-- Never merge, never push to `main`, never weaken CI, never mark a PR ready while CI is red.
+- Merge only through the merge gate in `CLAUDE.md`. Never push to `main`, never weaken CI, never mark a
+  PR ready or merge while CI is red or a code-reviewer blocker is open.
 - Follow `.claude/skills/verification-before-completion`
   before claiming anything is done.
 
