@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Bean;
  * Real infrastructure for integration tests, shared through Spring's context cache.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class TestcontainersConfiguration {
+public class TestcontainersConfiguration {
 
 	// A bean (not a static @Container field) so Spring owns the lifecycle: a cached
 	// context reused by another test class never points at a stopped database.
