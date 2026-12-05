@@ -54,17 +54,17 @@ jobs:
               range="$PUSH_BEFORE..HEAD" ;;
             *) all "triggered by $EVENT" ;;
           esac
-          if ! changed=$(git diff --name-only "$range"); then
+          if ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$range"); then
             all "could not diff $range"
           fi
           printf 'Changed files (%s):\n%s\n' "$range" "$changed"
           shared='^(features/|\.github/workflows/ci\.yml$)'
           backend=false
           frontend=false
-          if printf '%s\n' "$changed" | grep -Eq "$shared|^backend/|^\.github/workflows/backend\.yml$"; then
+          if grep -Eq "$shared|^backend/|^\.github/workflows/backend\.yml$" <<<"$changed"; then
             backend=true
           fi
-          if printf '%s\n' "$changed" | grep -Eq "$shared|^frontend/|^\.github/workflows/frontend\.yml$"; then
+          if grep -Eq "$shared|^frontend/|^\.github/workflows/frontend\.yml$" <<<"$changed"; then
             frontend=true
           fi
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
