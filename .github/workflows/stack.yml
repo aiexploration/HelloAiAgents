@@ -1,0 +1,100 @@
+name: Stack
+
+# Called by ci.yml when the runtime files change (SCRUM-31). Builds both images, starts the whole
+# stack with compose, and checks routing, backup, restore and backup rotation end to end.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Stack smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Lint backup script
+        run: shellcheck scripts/backup.sh
+
+      - name: Write .env with a random password
+        run: |
+          set -euo pipefail
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$password/" .env.example > .env
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Start the stack
+        run: make up
+
+      - name: Check routing through nginx
+        run: |
+          set -euo pipefail
+          health=$(curl -fsS http://127.0.0.1:8080/actuator/health)
+          echo "health: $health"
+          grep -q '"status":"UP"' <<<"$health"
+          for path in / /some/deep/link; do
+            curl -fsS "http://127.0.0.1:8080$path" | grep -q '<title>Prepwise</title>' \
+              || { echo "::error::$path did not return index.html"; exit 1; }
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/actuator/env)
+          echo "/actuator/env -> $code"
+          [ "$code" != 200 ] || { echo "::error::/actuator/env is exposed"; exit 1; }
+
+      - name: Back up and restore
+        run: |
+          set -euo pipefail
+          sql() { docker compose exec -T db psql -U prepwise -d prepwise -v ON_ERROR_STOP=1 -qtAc "$1"; }
+          sql "CREATE TABLE smoke_marker (note text); INSERT INTO smoke_marker VALUES ('before-backup');"
+          make backup
+          dump=$(ls -1 backups/prepwise-*.dump | tail -n 1)
+          echo "dump: $dump"
+          echo "DUMP=$dump" >> "$GITHUB_ENV"
+          sql "DROP TABLE smoke_marker; CREATE TABLE after_backup (x int);"
+          if out=$(make restore FILE="$dump" 2>&1); then
+            echo "::error::make restore without CONFIRM=yes succeeded"; exit 1
+          fi
+          grep -q 'CONFIRM=yes' <<<"$out"
+          # The backup container writes as root (0600); on the Mac the file belongs to the user.
+          sudo chown "$(id -u):$(id -g)" "$dump"
+          make restore FILE="$dump" CONFIRM=yes
+          [ "$(sql 'SELECT note FROM smoke_marker')" = before-backup ]
+          # Objects created after the dump are gone, so newer Flyway migrations can run again.
+          [ "$(sql "SELECT to_regclass('public.after_backup') IS NULL")" = t ]
+          # The backend came back healthy on the restored schema (Flyway history intact).
+          curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'
+          # A safety dump of the pre-restore data was written.
+          [ "$(ls -1 backups/prepwise-*.dump | wc -l)" -ge 2 ]
+
+      - name: Prune dumps older than 14 days
+        run: |
+          set -euo pipefail
+          now=$(date +%s)
+          touch -d "@$((now - 13 * 86400))" backups/prepwise-20000101-000013.dump
+          touch -d "@$((now - 14 * 86400 - 23 * 3600))" backups/prepwise-20000101-001423.dump
+          touch -d "@$((now - 15 * 86400))" backups/prepwise-20000101-000015.dump
+          docker compose exec -T backup /scripts/backup.sh prune
+          ls -l backups
+          test ! -e backups/prepwise-20000101-000015.dump
+          test -e backups/prepwise-20000101-001423.dump
+          test -e backups/prepwise-20000101-000013.dump
+          test -e "$DUMP"
+
+      - name: Show state on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=300
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

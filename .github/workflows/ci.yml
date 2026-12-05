@@ -24,6 +24,7 @@ jobs:
     outputs:
       backend: ${{ steps.detect.outputs.backend }}
       frontend: ${{ steps.detect.outputs.frontend }}
+      stack: ${{ steps.detect.outputs.stack }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -42,6 +43,7 @@ jobs:
           all() {
             echo "backend=true" >> "$GITHUB_OUTPUT"
             echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "stack=true" >> "$GITHUB_OUTPUT"
             echo "Running everything: $1"
             exit 0
           }
@@ -61,15 +63,21 @@ jobs:
           shared='^(features/|\.github/workflows/ci\.yml$)'
           backend=false
           frontend=false
+          stack=false
           if grep -Eq "$shared|^backend/|^\.github/workflows/backend\.yml$" <<<"$changed"; then
             backend=true
           fi
           if grep -Eq "$shared|^frontend/|^\.github/workflows/frontend\.yml$" <<<"$changed"; then
             frontend=true
           fi
+          # The stack smoke test builds both images, so any backend or frontend change runs it too.
+          if grep -Eq "$shared|^backend/|^frontend/|^compose\.yaml$|^Makefile$|^scripts/|^\.env\.example$|^\.github/workflows/stack\.yml$" <<<"$changed"; then
+            stack=true
+          fi
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
-          echo "backend=$backend frontend=$frontend"
+          echo "stack=$stack" >> "$GITHUB_OUTPUT"
+          echo "backend=$backend frontend=$frontend stack=$stack"
 
   backend:
     name: Backend
@@ -83,10 +91,16 @@ jobs:
     if: needs.changes.outputs.frontend == 'true'
     uses: ./.github/workflows/frontend.yml
 
+  stack:
+    name: Stack
+    needs: changes
+    if: needs.changes.outputs.stack == 'true'
+    uses: ./.github/workflows/stack.yml
+
   result:
     # Required status check on main: keep this job name stable.
     name: CI result
-    needs: [changes, backend, frontend]
+    needs: [changes, backend, frontend, stack]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -96,10 +110,11 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           BACKEND: ${{ needs.backend.result }}
           FRONTEND: ${{ needs.frontend.result }}
+          STACK: ${{ needs.stack.result }}
         run: |
-          echo "changes=$CHANGES backend=$BACKEND frontend=$FRONTEND"
+          echo "changes=$CHANGES backend=$BACKEND frontend=$FRONTEND stack=$STACK"
           [ "$CHANGES" = success ] || { echo "::error::Change detection did not succeed"; exit 1; }
-          for result in "$BACKEND" "$FRONTEND"; do
+          for result in "$BACKEND" "$FRONTEND" "$STACK"; do
             case "$result" in
               success|skipped) ;;
               *) echo "::error::A build job ended with '$result'"; exit 1 ;;

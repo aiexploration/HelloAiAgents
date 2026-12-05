@@ -1,0 +1,88 @@
+# Local runtime for Prepwise (SCRUM-31). Use the Makefile: `make up`, `make logs`, `make backup`, ...
+# Settings come from .env (copy .env.example). Only `web` publishes a port.
+name: prepwise
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prepwise
+      POSTGRES_USER: prepwise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prepwise -d prepwise"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    image: ghcr.io/aiexploration/prepwise-backend:${PREPWISE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      PREPWISE_DB_URL: jdbc:postgresql://db:5432/prepwise
+      PREPWISE_DB_USERNAME: prepwise
+      PREPWISE_DB_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      # Trust the X-Forwarded-* headers set by nginx in `web`; the backend is not reachable otherwise.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The JRE image has bash but no curl: speak HTTP over /dev/tcp.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          && printf 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          && grep -q '"status":"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+      start_interval: 3s
+
+  web:
+    build: ./frontend
+    image: ghcr.io/aiexploration/prepwise-web:${PREPWISE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${PREPWISE_BIND:-127.0.0.1}:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # tini as PID 1, so `docker compose stop` ends the sleep loop at once.
+    init: true
+    entrypoint: ["/scripts/backup.sh", "daemon"]
+    environment:
+      PGHOST: db
+      PGUSER: prepwise
+      PGDATABASE: prepwise
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      BACKUP_TIME: ${BACKUP_TIME:-02:00}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: ${TZ:-Europe/London}
+    volumes:
+      - ./scripts/backup.sh:/scripts/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
