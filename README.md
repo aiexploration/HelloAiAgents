@@ -44,4 +44,6 @@ All work lives in Jira project **SCRUM**. Branches are `feature/SCRUM-n`; commit
 
 ## Feedback
 
-Create a Jira issue in SCRUM with the label `feedback`. The daily agent loop picks those up.
+Create a Jira issue in SCRUM with the labels `feedback` and `prepwise` plus a kind label (`bug`, `change` or
+`content`). The hourly agent loop picks those up before other stories. See
+[docs/feedback-triage.md](docs/feedback-triage.md) for what each label and priority means.

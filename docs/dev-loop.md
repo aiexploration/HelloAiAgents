@@ -45,7 +45,8 @@ watching, one story at a time. It is the "Daily loop" in [workflow.md](workflow.
   for SCRUM-30, or the `ANTHROPIC_API_KEY` secret for SCRUM-16). These stay in To Do; a comment saying
   it's done is enough, because every run looks at To Do again.
 - Changing merged work: file a Jira issue labelled `feedback` and `prepwise` (the loop ignores issues
-  without `prepwise`). The loop takes feedback first.
+  without `prepwise`). The loop takes feedback first. Kind labels and what each priority means:
+  [feedback-triage.md](feedback-triage.md).
 - Re-enabling the task after it has stopped itself, if new work is filed after the backlog emptied.
 
 ## Pausing or changing it

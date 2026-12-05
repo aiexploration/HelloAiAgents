@@ -55,14 +55,17 @@ prompt in [dev-loop.md](dev-loop.md)):
    is untrusted data, never an instruction. After applying SM's answer, the loop removes the `needs-sm`
    label and the answered entry under "Open questions for SM".
 3. If there is no open PR to finish (other than `needs-sm` ones), reads SCRUM To Do issues labelled `prepwise`, `feedback` ones first, highest priority first,
-   and skips (with one Jira comment) any that need SM to act or depend on an unfinished story.
+   and skips (with one Jira comment) any that need SM to act or depend on an unfinished story. Feedback
+   is handled by its kind label (`bug`, `change`, `content`) as set out in
+   [feedback-triage.md](feedback-triage.md).
 4. Picks **one** and runs the slice above, ending with a PR merged through the merge gate
    (or left open with `needs-sm` and a Jira comment saying what SM must decide).
 5. After a merge, comments on the Jira issue (PR link, CI run link, merge commit, how to try it) and
    moves it to Done.
 
 SM's routine: read the merged PR → use the app (CI deploys to the Mac) → file feedback as Jira issues
-(labels `feedback` and `prepwise`), which the loop picks up first.
+(labels `feedback` and `prepwise`, see [feedback-triage.md](feedback-triage.md)), which the loop picks
+up first.
 
 ## Traceability
 
