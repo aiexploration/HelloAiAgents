@@ -4,16 +4,16 @@ Feature: Parent dashboard
   score trend, the average score over the last 4 weeks and how it changed, the Maths and English
   split, the group rank, topic mastery, recent tests and what to focus on this week. Percentages are
   rounded down and unanswered questions count as wrong. Topic mastery uses the last 4 tests taken:
-  Strong from 80%, Watch from 60% to 79%, Focus below 60%, with the band taken from the exact value.
+  Strong from 80%, Watch from 60% to 79%, Focus below 60%; rounding down means 79.9% is Watch.
   Extra questions on Focus topics are covered separately (R12, SCRUM-43). A parent sees only their
   own children, by nickname (N3).
 
   Background:
     Given Sam's children are Aarav in Year 6 and Maya in Year 4
     And week 11 runs from Monday 9 November 2026
-    # Weeks 8-11: 22 + 24 + 24 + 26 = 96 of 120 = 80%. Weeks 4-7: 21 + 22 + 23 + 24 = 90 of 120 = 75%.
+    # Week 11 is set per Rule. Weeks 8-11: 22 + 24 + 24 + 26 = 96 of 120 = 80%. Weeks 4-7: 90 of 120 = 75%.
     # Maths weeks 8-11: 12 + 13 + 13 + 13 = 51 of 60 = 85%. English: 10 + 11 + 11 + 13 = 45 of 60 = 75%.
-    And Aarav's weekly tests were:
+    And Aarav's weekly tests before week 11 were:
       | week | score | Maths | English | on time |
       | 4    | 21    | 11    | 10      | yes     |
       | 5    | 22    | 11    | 11      | yes     |
@@ -22,12 +22,13 @@ Feature: Parent dashboard
       | 8    | 22    | 12    | 10      | no      |
       | 9    | 24    | 13    | 11      | yes     |
       | 10   | 24    | 13    | 11      | yes     |
-      | 11   | 26    | 13    | 13      | yes     |
 
   Rule: Sam sees Aarav's scores, updated after each weekly test
 
     Background:
       Given it is Saturday 14 November 2026 at 10:00
+      And Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 30 of 30 answered
+      And 26 of his answers were right, 13 in Maths and 13 in English
       And Sam is signed in
 
     @api @ui
@@ -49,6 +50,12 @@ Feature: Parent dashboard
       Then he sees "Group rank this week: 1st in Oakfield Friends"
 
     @api @ui @decision
+    Scenario: A child in no group has no group rank
+      Given Aarav is not in any group
+      When Sam opens Aarav's dashboard
+      Then he sees no group rank for Aarav
+
+    @api @ui @decision
     Scenario: Recent tests show the last 4 weeks, newest first, and how many were on time
       When Sam opens Aarav's dashboard
       Then he sees "Tests completed: 4 of 4, 3 on time"
@@ -64,7 +71,8 @@ Feature: Parent dashboard
     @api @ui @decision
     Scenario Outline: Week 11 appears the moment Aarav sends his test
       # Before week 11 is marked, weeks 7-10: 24 + 22 + 24 + 24 = 94 of 120 = 78.3%, shown as 78%.
-      Given Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 30 of 30 answered
+      # Once sent with 26 right, weeks 8-11 give 96 of 120 = 80%.
+      Given <state>
       And it is <when>
       And Sam is signed in
       When Sam opens Aarav's dashboard
@@ -72,9 +80,9 @@ Feature: Parent dashboard
       And the newest of his "Recent tests" is <newest>
 
       Examples:
-        | when                              | average | newest  |
-        | Tuesday 10 November 2026 at 17:19 | 78%     | Week 10 |
-        | Tuesday 10 November 2026 at 17:20 | 80%     | Week 11 |
+        | state                                                                                                            | when                              | average | newest  |
+        | Aarav started his week 11 test on Tuesday 10 November 2026 at 17:00 and has answered 29 questions                | Tuesday 10 November 2026 at 17:19 | 78%     | Week 10 |
+        | Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 30 of 30 answered and 26 right | Tuesday 10 November 2026 at 17:20 | 80%     | Week 11 |
 
   Rule: Weeks not taken are shown but not averaged
 
@@ -103,6 +111,7 @@ Feature: Parent dashboard
 
     Background:
       Given it is Saturday 14 November 2026 at 10:00
+      And Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 30 of 30 answered
       And Sam is signed in
 
     @api @ui
@@ -114,8 +123,9 @@ Feature: Parent dashboard
         | Fractions of amounts         | 9     | 10    |
         | Inference in comprehension   | 13    | 20    |
         | Antonyms                     | 4     | 6     |
+      And all Aarav's other topics are at 80% or more
       When Sam opens Aarav's dashboard
-      Then he sees these topics:
+      Then his topics include:
         | heading        | topic                        | shown | band   |
         | Maths topics   | Ratio and sharing in a ratio | 50%   | Focus  |
         | Maths topics   | Fractions of amounts         | 90%   | Strong |
@@ -124,7 +134,7 @@ Feature: Parent dashboard
       And "Areas to improve" lists Ratio and sharing in a ratio, Inference in comprehension and Antonyms, in that order
 
     @api @decision
-    Scenario Outline: Band boundaries use the exact value, and unanswered questions count as wrong
+    Scenario Outline: Band boundaries, with percentages rounded down and unanswered questions counted as wrong
       Given over his last 4 tests Aarav got <right> "Synonyms" questions right, <wrong> wrong and left <unanswered> unanswered
       When Sam opens Aarav's dashboard
       Then he sees "Synonyms" under "English topics" at <shown>, marked <band>
@@ -139,7 +149,8 @@ Feature: Parent dashboard
 
     @api @decision
     Scenario: Topic mastery only counts the last 4 tests taken
-      Given Aarav got 0 of 4 "Antonyms" questions right in week 7
+      # Weeks 8-11: 4 of 6 = 66%, Watch. Counting week 7 too would give 4 of 9 = 44%, Focus.
+      Given Aarav got 0 of 3 "Antonyms" questions right in week 7
       And he got 4 of 6 "Antonyms" questions right in weeks 8 to 11
       When Sam opens Aarav's dashboard
       Then he sees "Antonyms" under "English topics" at 66%, marked Watch
@@ -148,6 +159,7 @@ Feature: Parent dashboard
 
     Background:
       Given it is Saturday 14 November 2026 at 10:00
+      And Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 30 of 30 answered
       And Sam is signed in
 
     @api @ui @decision

@@ -3,11 +3,14 @@ Feature: Step-by-step walkthrough of mistakes
   After a weekly test, a child can go through each question they got wrong or left unanswered, one
   step at a time: hints first, one at a time, then the worked solution (R13). The results list shows
   each mistake without the correct answer (R8, SCRUM-23); the correct answer appears only in the
-  worked solution. Only the child and their own parent can see the walkthrough (N3).
+  worked solution. Only the child and their own parent can see the walkthrough (N3). How hints and
+  worked solutions are produced and approved is decided in SCRUM-44; a child never sees AI-drafted
+  text a parent has not approved.
 
   Background:
     Given Sam's children are Aarav in Year 6 and Maya in Year 4
     And week 11 runs from Monday 9 November 2026
+    And Sam has approved all 30 questions in Aarav's and Maya's week 11 drafts
     And Aarav's week 11 test was sent by Aarav on Tuesday 10 November 2026 at 17:20, with 28 of 30 answered
     And he skipped questions 3 and 18 and got questions 7 and 21 wrong
     And it is Tuesday 10 November 2026 at 17:30
@@ -65,11 +68,12 @@ Feature: Step-by-step walkthrough of mistakes
       Given Aarav has seen the worked solutions to questions 3, 7, 18 and 21
       When Aarav opens his week 11 results
       Then he sees "26 out of 30"
-      And his week 11 points are unchanged
+      And his week 11 points are the same as before he opened the walkthrough
 
     @api @ui @decision
     Scenario: A test with no mistakes has nothing to walk through
-      Given Aarav's week 12 test was sent by Aarav on Tuesday 17 November 2026 at 17:20, with 30 of 30 answered
+      Given Sam has approved all 30 questions in Aarav's week 12 draft
+      And Aarav's week 12 test was sent by Aarav on Tuesday 17 November 2026 at 17:20, with 30 of 30 answered
       And all 30 of his week 12 answers were right
       And it is Tuesday 17 November 2026 at 17:30
       When Aarav opens his week 12 results
@@ -88,7 +92,7 @@ Feature: Step-by-step walkthrough of mistakes
       When Sam opens Aarav's week 11 walkthrough
       Then he sees questions 3, 7, 18 and 21, each with Aarav's answer, all its hints and the worked solution
 
-    @api @ui
+    @api @ui @N3
     Scenario Outline: Nobody else can open Aarav's walkthrough
       Given <session>
       When <who> tries to open Aarav's week 11 walkthrough
