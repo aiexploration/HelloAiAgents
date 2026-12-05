@@ -5,8 +5,9 @@ prepare for 11+ grammar-school entrance exams in **Maths and English**. Every we
 30-question test, earns points and appears on a group ranking. Parents see progress and
 weak topics, and approve the AI-drafted questions before release.
 
-The human owner (SM) is an experienced Java/Spring engineer. He reviews and merges every PR.
-**Agents never merge, never push to `main`, and never bypass review.**
+The human owner (SM) is an experienced Java/Spring engineer. He reviews after the fact and files
+feedback as Jira issues. **Agents squash-merge their own PR only through the merge gate below; they
+never push to `main` and never skip CI or the code-reviewer agent.**
 
 ## Source of truth
 
@@ -78,6 +79,20 @@ compose.yaml        local runtime
 - [ ] No secrets, no real child data, no TODOs without an issue number
 - [ ] PR description: what, why, how to test, risks
 
+## Merge gate (SCRUM-62)
+
+The agent squash-merges its own PR with the REST API (`PUT /pulls/{n}/merge`, `merge_method=squash`,
+`sha=<head>`) only when **all** of these hold:
+
+1. Every check run on the PR head commit has concluded `success` (checked via the API, not assumed).
+2. The `code-reviewer` agent reviewed the final diff and every blocker it raised is fixed.
+3. The PR is not a draft, is rebased on `main` and its title/commits pass `PR conventions`.
+4. Nothing needs SM first: no feature-file vs requirements conflict, and no open question on child data,
+   security or AI cost. Those stay open for SM. Other "Decisions for you" take the recommended option;
+   SM changes them later by filing a `feedback` issue.
+
+After merging: transition the Jira issue to Done and comment the merge commit on it.
+
 ## Git — mandatory, enforced by `.githooks/` and the `PR conventions` CI check
 
 Follow `.claude/skills/git-workflow` before branching, committing or opening a PR.
@@ -87,4 +102,4 @@ Follow `.claude/skills/git-workflow` before branching, committing or opening a P
 - PR title: same format as commits; PR body starts with the Jira link
 - One Jira Story/Task per branch and PR. No key → ask SM; never invent one.
 - Once per clone: `git config core.hooksPath .githooks`
-- Rebase on `main` before opening the PR. Squash-merge is done by SM.
+- Rebase on `main` before opening the PR. Squash-merge follows the merge gate above.

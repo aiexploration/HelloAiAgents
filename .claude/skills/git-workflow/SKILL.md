@@ -58,7 +58,13 @@ gh api repos/aiexploration/helloaiagents/pulls -X POST \
 ```
 
 Then comment the PR link on the Jira issue (`addOrEditJiraIssueComment`) and move it to **In Review**
-if that status exists, otherwise leave it **In Progress**. SM moves it to **Done** by merging.
+if that status exists, otherwise leave it **In Progress**. Once the merge gate in `CLAUDE.md` passes,
+squash-merge via REST and move the issue to **Done**:
+
+```bash
+gh api -X PUT repos/aiexploration/helloaiagents/pulls/<n>/merge \
+  -f merge_method=squash -f sha=<head-sha> -f commit_title="<PR title> (#<n>)"
+```
 
 ## If a check fails
 
