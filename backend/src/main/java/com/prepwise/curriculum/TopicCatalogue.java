@@ -129,7 +129,7 @@ public final class TopicCatalogue {
 			throw new IllegalArgumentException("'" + key + "' is missing");
 		}
 		if (!type.isInstance(found)) {
-			throw new IllegalArgumentException("'" + key + "' must be a " + type.getSimpleName());
+			throw new IllegalArgumentException("'" + key + "' must be of type " + type.getSimpleName());
 		}
 		return type.cast(found);
 	}

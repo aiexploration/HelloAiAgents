@@ -1,6 +1,7 @@
 package com.prepwise.curriculum;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Set;
 
 import org.springframework.util.Assert;
@@ -28,7 +29,7 @@ public record Topic(String id, Subject subject, String name, int fromYear, int t
 		Assert.isTrue(fromYear >= FIRST_YEAR && toYear <= LAST_YEAR, "'years' must be within Year 4 and Year 7");
 		Assert.isTrue(fromYear <= toYear, "'years' must not end before they start");
 		Assert.notEmpty(examStyles, "'examStyles' must not be empty");
-		examStyles = Set.copyOf(examStyles);
+		examStyles = Collections.unmodifiableSet(EnumSet.copyOf(examStyles));
 	}
 
 	/**

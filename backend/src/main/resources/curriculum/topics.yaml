@@ -100,7 +100,7 @@ topics:
     name: Percentages
     years: { from: 5, to: 7 }
     examStyles: [GL, CEM, ISEB]
-  - id: maths-fdp-conversion
+  - id: maths-fractions-decimals-percentages
     subject: MATHS
     name: Converting fractions, decimals and percentages
     years: { from: 5, to: 7 }
