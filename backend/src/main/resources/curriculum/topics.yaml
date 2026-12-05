@@ -1,0 +1,369 @@
+# Prepwise 11+ topic taxonomy for Maths and English, Years 4 to 7 (GL, CEM and ISEB styles).
+#
+# Each topic is used to level weekly AI-drafted questions (R4), to report topic mastery to
+# parents (R11) and to pick weak topics for extra, easier questions (R12).
+#
+# - id: stored against questions and results. Ids are stable keys: rename the name, never the id.
+# - subject: MATHS or ENGLISH.
+# - name: UK English, shown to parents and used in AI prompts.
+# - years: inclusive year-group range (4 to 7) in which the topic is drafted.
+# - examStyles: the exam styles (GL, CEM, ISEB) that commonly test the topic.
+topics:
+
+  # Maths: number and place value
+  - id: maths-place-value
+    subject: MATHS
+    name: Place value and ordering numbers
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-rounding-estimation
+    subject: MATHS
+    name: Rounding and estimation
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-negative-numbers
+    subject: MATHS
+    name: Negative numbers
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-roman-numerals
+    subject: MATHS
+    name: Roman numerals
+    years: { from: 4, to: 6 }
+    examStyles: [GL, ISEB]
+
+  # Maths: the four operations
+  - id: maths-addition-subtraction
+    subject: MATHS
+    name: Addition and subtraction
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-times-tables
+    subject: MATHS
+    name: Times tables and related facts
+    years: { from: 4, to: 6 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-multiplication
+    subject: MATHS
+    name: Written and mental multiplication
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-division
+    subject: MATHS
+    name: Division and remainders
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-factors-multiples-primes
+    subject: MATHS
+    name: Factors, multiples and prime numbers
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-squares-cubes
+    subject: MATHS
+    name: Square and cube numbers
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-order-of-operations
+    subject: MATHS
+    name: Order of operations
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: fractions, decimals and percentages
+  - id: maths-equivalent-fractions
+    subject: MATHS
+    name: Equivalent fractions and simplifying
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-adding-subtracting-fractions
+    subject: MATHS
+    name: Adding and subtracting fractions
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-multiplying-dividing-fractions
+    subject: MATHS
+    name: Multiplying and dividing fractions
+    years: { from: 6, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-fractions-of-amounts
+    subject: MATHS
+    name: Fractions of amounts
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-decimals
+    subject: MATHS
+    name: Decimals
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-percentages
+    subject: MATHS
+    name: Percentages
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-fdp-conversion
+    subject: MATHS
+    name: Converting fractions, decimals and percentages
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: ratio and proportion
+  - id: maths-proportion-scaling
+    subject: MATHS
+    name: Proportion and scaling
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-ratio
+    subject: MATHS
+    name: Ratio and sharing in a ratio
+    years: { from: 6, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: algebra
+  - id: maths-missing-numbers
+    subject: MATHS
+    name: Missing numbers and function machines
+    years: { from: 4, to: 6 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-algebraic-expressions
+    subject: MATHS
+    name: Algebraic expressions and substitution
+    years: { from: 6, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-equations
+    subject: MATHS
+    name: Solving simple equations
+    years: { from: 6, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-sequences
+    subject: MATHS
+    name: Number sequences and patterns
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: measures
+  - id: maths-money
+    subject: MATHS
+    name: Money and best buys
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-time
+    subject: MATHS
+    name: Time, timetables and calendars
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-metric-units
+    subject: MATHS
+    name: Metric units and converting measures
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: geometry
+  - id: maths-2d-shapes
+    subject: MATHS
+    name: Properties of 2D shapes
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-3d-shapes-nets
+    subject: MATHS
+    name: 3D shapes and nets
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-angles
+    subject: MATHS
+    name: Angles
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-area-perimeter
+    subject: MATHS
+    name: Area and perimeter
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-volume
+    subject: MATHS
+    name: Volume and capacity
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-coordinates
+    subject: MATHS
+    name: Coordinates
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-symmetry-transformations
+    subject: MATHS
+    name: Symmetry, reflection, translation and rotation
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # Maths: statistics
+  - id: maths-charts-graphs
+    subject: MATHS
+    name: Tables, charts and graphs
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-averages
+    subject: MATHS
+    name: Mean, median, mode and range
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: maths-probability
+    subject: MATHS
+    name: Probability
+    years: { from: 6, to: 7 }
+    examStyles: [GL, ISEB]
+
+  # Maths: problem solving
+  - id: maths-word-problems
+    subject: MATHS
+    name: Multi-step word problems
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # English: comprehension
+  - id: english-retrieval
+    subject: ENGLISH
+    name: Finding information in a text
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-inference
+    subject: ENGLISH
+    name: Inference in comprehension
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-vocabulary-in-context
+    subject: ENGLISH
+    name: Vocabulary in context
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-main-idea
+    subject: ENGLISH
+    name: Main idea and summarising
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-character-viewpoint
+    subject: ENGLISH
+    name: Characters, feelings and viewpoint
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-figurative-language
+    subject: ENGLISH
+    name: Figurative language and the writer's choices
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-text-purpose-structure
+    subject: ENGLISH
+    name: Text type, purpose and structure
+    years: { from: 5, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-poetry
+    subject: ENGLISH
+    name: Understanding poetry
+    years: { from: 5, to: 7 }
+    examStyles: [GL, ISEB]
+
+  # English: vocabulary
+  - id: english-synonyms
+    subject: ENGLISH
+    name: Synonyms
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-antonyms
+    subject: ENGLISH
+    name: Antonyms
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-word-meanings
+    subject: ENGLISH
+    name: Word meanings and definitions
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-homophones
+    subject: ENGLISH
+    name: Homophones and easily confused words
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-prefixes-suffixes
+    subject: ENGLISH
+    name: Prefixes, suffixes and root words
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-idioms
+    subject: ENGLISH
+    name: Idioms and proverbs
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+
+  # English: spelling and punctuation
+  - id: english-spelling-patterns
+    subject: ENGLISH
+    name: Spelling rules and patterns
+    years: { from: 4, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-sentence-punctuation
+    subject: ENGLISH
+    name: Capital letters and end-of-sentence punctuation
+    years: { from: 4, to: 6 }
+    examStyles: [GL, ISEB]
+  - id: english-commas
+    subject: ENGLISH
+    name: Using commas
+    years: { from: 4, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-apostrophes
+    subject: ENGLISH
+    name: Apostrophes for contraction and possession
+    years: { from: 4, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-speech-punctuation
+    subject: ENGLISH
+    name: Punctuating direct speech
+    years: { from: 4, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-advanced-punctuation
+    subject: ENGLISH
+    name: Colons, semicolons, brackets and dashes
+    years: { from: 6, to: 7 }
+    examStyles: [GL, ISEB]
+
+  # English: grammar
+  - id: english-word-classes
+    subject: ENGLISH
+    name: Word classes
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-tenses-agreement
+    subject: ENGLISH
+    name: Verb tenses and subject-verb agreement
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-pronouns-prepositions-conjunctions
+    subject: ENGLISH
+    name: Pronouns, prepositions and conjunctions
+    years: { from: 4, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-clauses-sentences
+    subject: ENGLISH
+    name: Clauses and sentence types
+    years: { from: 5, to: 7 }
+    examStyles: [GL, ISEB]
+  - id: english-active-passive
+    subject: ENGLISH
+    name: Active and passive voice
+    years: { from: 6, to: 7 }
+    examStyles: [GL, ISEB]
+
+  # English: cloze and sentence work
+  - id: english-cloze-missing-words
+    subject: ENGLISH
+    name: Choosing the missing word in a passage
+    years: { from: 4, to: 7 }
+    examStyles: [GL, CEM, ISEB]
+  - id: english-cloze-partial-words
+    subject: ENGLISH
+    name: Completing words with missing letters
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM]
+  - id: english-shuffled-sentences
+    subject: ENGLISH
+    name: Shuffled sentences
+    years: { from: 5, to: 7 }
+    examStyles: [GL, CEM]
