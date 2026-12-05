@@ -1,8 +1,7 @@
 CREATE TABLE parent_account (
     id            bigserial    PRIMARY KEY,
-    email         varchar(254) NOT NULL UNIQUE,
+    email         varchar(254) NOT NULL UNIQUE CHECK (email = lower(email)),
     password_hash varchar(100) NOT NULL,
-    display_name  varchar(60)  NOT NULL,
     created_at    timestamptz  NOT NULL DEFAULT now()
 );
 

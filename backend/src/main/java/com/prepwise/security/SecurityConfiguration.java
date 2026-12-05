@@ -38,8 +38,9 @@ class SecurityConfiguration {
 			requests.requestMatchers(HttpMethod.GET, "/api/csrf").permitAll();
 			requests.requestMatchers(HttpMethod.POST, "/api/parent/sign-in", "/api/sign-out").permitAll();
 			requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
+			requests.requestMatchers("/error").permitAll();
 			requests.requestMatchers("/api/**").hasRole("PARENT");
-			requests.anyRequest().permitAll();
+			requests.anyRequest().denyAll();
 		});
 		http.csrf((csrf) -> csrf.spa());
 		http.securityContext((context) -> context.securityContextRepository(contexts));

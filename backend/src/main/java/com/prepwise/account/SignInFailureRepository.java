@@ -3,6 +3,7 @@ package com.prepwise.account;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.repository.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +14,7 @@ interface SignInFailureRepository extends Repository<SignInFailure, Long> {
 
 	SignInFailure save(SignInFailure failure);
 
-	List<SignInFailure> findByEmail(String email);
+	List<SignInFailure> findByEmailOrderByFailedAtDesc(String email, Limit limit);
 
 	@Transactional
 	void deleteByEmail(String email);

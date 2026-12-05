@@ -3,19 +3,26 @@ package com.prepwise.account;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.stream.Stream;
+import java.util.List;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 
 /**
- * Pauses sign-in for an email address after repeated wrong passwords.
+ * Pauses sign-in for an email address for 15 minutes after 5 wrong passwords entered
+ * within 15 minutes of each other.
  */
 @Service
 class SignInAttempts {
 
 	private static final int FAILURES_BEFORE_PAUSE = 5;
 
+	private static final Limit LATEST_FAILURES = Limit.of(FAILURES_BEFORE_PAUSE);
+
 	private static final Duration PAUSE = Duration.ofMinutes(15);
+
+	// The oldest failure that can still be part of a pause is two pause lengths old.
+	private static final Duration KEEP_FAILURES = PAUSE.multipliedBy(2);
 
 	private final SignInFailureRepository failures;
 
@@ -27,22 +34,24 @@ class SignInAttempts {
 	}
 
 	boolean isPaused(String email) {
-		Instant windowStart = windowStart();
-		Stream<SignInFailure> forEmail = this.failures.findByEmail(email).stream();
-		return forEmail.filter((failure) -> failure.failedAfter(windowStart)).count() >= FAILURES_BEFORE_PAUSE;
+		List<SignInFailure> latest = this.failures.findByEmailOrderByFailedAtDesc(email, LATEST_FAILURES);
+		if (latest.size() < FAILURES_BEFORE_PAUSE) {
+			return false;
+		}
+		Instant newest = latest.getFirst().getFailedAt();
+		Instant oldest = latest.getLast().getFailedAt();
+		boolean closeTogether = oldest.isAfter(newest.minus(PAUSE));
+		return closeTogether && newest.isAfter(this.clock.instant().minus(PAUSE));
 	}
 
 	void recordFailure(String email) {
-		this.failures.deleteByFailedAtBefore(windowStart());
-		this.failures.save(new SignInFailure(email, this.clock.instant()));
+		Instant now = this.clock.instant();
+		this.failures.deleteByFailedAtBefore(now.minus(KEEP_FAILURES));
+		this.failures.save(new SignInFailure(email, now));
 	}
 
 	void clear(String email) {
 		this.failures.deleteByEmail(email);
-	}
-
-	private Instant windowStart() {
-		return this.clock.instant().minus(PAUSE);
 	}
 
 }

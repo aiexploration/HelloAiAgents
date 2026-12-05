@@ -124,8 +124,7 @@ class SignInAttemptsTests {
 			return failure;
 		}
 
-		@Override
-		public List<SignInFailure> findByEmail(String email) {
+		List<SignInFailure> findByEmail(String email) {
 			return this.failures.stream().filter((failure) -> failure.getEmail().equals(email)).toList();
 		}
 

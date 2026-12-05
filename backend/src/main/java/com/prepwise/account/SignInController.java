@@ -46,7 +46,7 @@ class SignInController {
 
 	@PostMapping("/api/parent/sign-in")
 	ResponseEntity<?> signIn(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
-		if (!body.isComplete()) {
+		if (!body.isPlausible()) {
 			return problem(HttpStatus.UNAUTHORIZED, INCORRECT);
 		}
 		String email = ParentEmail.normalise(body.email());
@@ -90,12 +90,20 @@ class SignInController {
 	}
 
 	/**
-	 * What a parent types to sign in. Either field may be missing or blank.
+	 * What a parent types to sign in. Either field may be missing, blank or too long.
 	 */
 	record Credentials(@Nullable String email, @Nullable String password) {
 
-		boolean isComplete() {
-			return StringUtils.hasText(this.email) && StringUtils.hasText(this.password);
+		private static final int MAX_EMAIL_LENGTH = 254;
+
+		private static final int MAX_PASSWORD_LENGTH = 1000;
+
+		boolean isPlausible() {
+			return hasText(this.email, MAX_EMAIL_LENGTH) && hasText(this.password, MAX_PASSWORD_LENGTH);
+		}
+
+		private static boolean hasText(@Nullable String value, int maxLength) {
+			return StringUtils.hasText(value) && value.length() <= maxLength;
 		}
 
 	}

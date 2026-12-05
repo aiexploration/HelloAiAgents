@@ -40,8 +40,4 @@ class SignInFailure {
 		return this.failedAt;
 	}
 
-	boolean failedAfter(Instant instant) {
-		return this.failedAt.isAfter(instant);
-	}
-
 }
