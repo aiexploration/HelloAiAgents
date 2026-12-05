@@ -1,25 +1,12 @@
 name: Backend
 
+# Called by ci.yml, which decides when it needs to run (SCRUM-29).
 on:
-  pull_request:
-    paths:
-      - 'backend/**'
-      - 'features/**'
-      - '.github/workflows/backend.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'backend/**'
-      - 'features/**'
-      - '.github/workflows/backend.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:

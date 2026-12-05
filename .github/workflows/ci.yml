@@ -1,0 +1,107 @@
+name: CI
+
+# Single entry point for build and test (SCRUM-29). It runs on every pull request, so its final
+# "CI result" job can be a required status check on main even though Backend and Frontend only
+# run when their files change.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect
+        id: detect
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all() {
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "Running everything: $1"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request) range="$PR_BASE...HEAD" ;;
+            push)
+              if [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+                all "no previous commit to compare with"
+              fi
+              range="$PUSH_BEFORE..HEAD" ;;
+            *) all "triggered by $EVENT" ;;
+          esac
+          if ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$range"); then
+            all "could not diff $range"
+          fi
+          printf 'Changed files (%s):\n%s\n' "$range" "$changed"
+          shared='^(features/|\.github/workflows/ci\.yml$)'
+          backend=false
+          frontend=false
+          if grep -Eq "$shared|^backend/|^\.github/workflows/backend\.yml$" <<<"$changed"; then
+            backend=true
+          fi
+          if grep -Eq "$shared|^frontend/|^\.github/workflows/frontend\.yml$" <<<"$changed"; then
+            frontend=true
+          fi
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "backend=$backend frontend=$frontend"
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend.yml
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend.yml
+
+  result:
+    # Required status check on main: keep this job name stable.
+    name: CI result
+    needs: [changes, backend, frontend]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job succeeded or was not needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BACKEND: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+        run: |
+          echo "changes=$CHANGES backend=$BACKEND frontend=$FRONTEND"
+          [ "$CHANGES" = success ] || { echo "::error::Change detection did not succeed"; exit 1; }
+          for result in "$BACKEND" "$FRONTEND"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A build job ended with '$result'"; exit 1 ;;
+            esac
+          done
