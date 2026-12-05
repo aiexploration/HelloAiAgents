@@ -59,16 +59,28 @@ prune() {
 	find "$BACKUP_DIR" -maxdepth 1 -type f -name '.partial.*' -mtime +0 -exec rm -f {} +
 }
 
+has_dump_for() {
+	for dump in "$BACKUP_DIR"/prepwise-"$1"-*.dump; do
+		[ -e "$dump" ] && return 0
+	done
+	return 1
+}
+
 daemon() {
 	log "daily backup at $BACKUP_TIME ($(date +%Z)), keeping $BACKUP_RETENTION_DAYS days"
 	last_day=
 	while :; do
-		stamp=$(date '+%Y-%m-%d %H:%M')
+		stamp=$(date '+%Y%m%d %H:%M')
 		today=${stamp% *}
 		now=${stamp#* }
-		if [ "$now" = "$BACKUP_TIME" ] && [ "$today" != "$last_day" ]; then
+		# At or after BACKUP_TIME (compared as HHMM numbers) with no dump for today yet, so a night
+		# missed while the Mac slept or the container was down is made up when it is running again.
+		# One attempt per day: a failure is retried tomorrow, not every minute.
+		if [ "$today" != "$last_day" ] && [ "$(echo "$now" | tr -d :)" -ge "$(echo "$BACKUP_TIME" | tr -d :)" ]; then
 			last_day=$today
-			once || log "error: backup failed, retrying tomorrow" >&2
+			if ! has_dump_for "$today"; then
+				once || log "error: backup failed, retrying tomorrow" >&2
+			fi
 		fi
 		# Wake at the start of the next minute so no minute is skipped through drift.
 		seconds=$(date +%S)

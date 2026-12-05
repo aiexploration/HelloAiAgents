@@ -32,8 +32,10 @@ open http://localhost:8080
 | `make backup` | Dump the database into `./backups` now |
 | `make restore FILE=backups/<name>.dump CONFIRM=yes` | Replace the database with that dump |
 
-Backups run nightly at `BACKUP_TIME` (02:00 by default) into `./backups` (git-ignored) and are kept for
-`BACKUP_RETENTION_DAYS` (14) days.
+Backups run nightly at `BACKUP_TIME` (02:00 by default; if the Mac was asleep, as soon as it wakes) into
+`./backups` (git-ignored). A dump is deleted once it is more than `BACKUP_RETENTION_DAYS` (14) whole days old,
+so the last 14 to 15 nights are kept. `make restore` first saves a dump of the current data, then wipes the
+schema and loads the chosen dump in one transaction.
 
 ## Work tracking
 

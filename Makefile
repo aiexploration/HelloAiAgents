@@ -25,12 +25,21 @@ logs: ## Follow the logs of every service
 backup: ## Dump the database into ./backups now
 	$(COMPOSE) exec -T backup /scripts/backup.sh once
 
-# Runs in one transaction: if pg_restore fails the database is unchanged and the backend restarts.
+# Saves the current data first, then wipes the public schema and loads the dump in ONE transaction,
+# so tables created after the dump (newer Flyway migrations) are gone too and Flyway re-runs them.
+# The dump is converted to SQL before anything is touched; if any step fails nothing is changed.
 restore: ## Replace the database with a dump: make restore FILE=backups/<name>.dump CONFIRM=yes
 	@test -n "$(FILE)" || { echo "usage: make restore FILE=backups/<name>.dump CONFIRM=yes" >&2; exit 1; }
 	@test -f "$(FILE)" || { echo "no such file: $(FILE)" >&2; exit 1; }
 	@test "$(CONFIRM)" = yes || { echo "this replaces all current data with $(FILE); add CONFIRM=yes to go ahead" >&2; exit 1; }
-	$(COMPOSE) stop backend
-	$(COMPOSE) exec -T db pg_restore --clean --if-exists --no-owner --single-transaction \
-		-U prepwise -d prepwise < "$(FILE)" || { $(COMPOSE) up -d --wait backend; exit 1; }
-	$(COMPOSE) up -d --wait backend
+	@set -e; sql=$$(mktemp); trap 'rm -f "$$sql"' EXIT; \
+	printf 'DROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\n' > "$$sql"; \
+	$(COMPOSE) exec -T db pg_restore --no-owner -f - < "$(FILE)" >> "$$sql"; \
+	echo "saving the current data first"; \
+	$(COMPOSE) exec -T backup /scripts/backup.sh once; \
+	$(COMPOSE) stop backend; \
+	status=0; \
+	$(COMPOSE) exec -T db psql -U prepwise -d prepwise -v ON_ERROR_STOP=1 --single-transaction -q \
+		< "$$sql" || status=$$?; \
+	$(COMPOSE) up -d --wait backend; \
+	exit $$status

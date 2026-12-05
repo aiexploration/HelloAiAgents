@@ -59,7 +59,7 @@ jobs:
           dump=$(ls -1 backups/prepwise-*.dump | tail -n 1)
           echo "dump: $dump"
           echo "DUMP=$dump" >> "$GITHUB_ENV"
-          sql "DROP TABLE smoke_marker;"
+          sql "DROP TABLE smoke_marker; CREATE TABLE after_backup (x int);"
           if out=$(make restore FILE="$dump" 2>&1); then
             echo "::error::make restore without CONFIRM=yes succeeded"; exit 1
           fi
@@ -68,6 +68,12 @@ jobs:
           sudo chown "$(id -u):$(id -g)" "$dump"
           make restore FILE="$dump" CONFIRM=yes
           [ "$(sql 'SELECT note FROM smoke_marker')" = before-backup ]
+          # Objects created after the dump are gone, so newer Flyway migrations can run again.
+          [ "$(sql "SELECT to_regclass('public.after_backup') IS NULL")" = t ]
+          # The backend came back healthy on the restored schema (Flyway history intact).
+          curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'
+          # A safety dump of the pre-restore data was written.
+          [ "$(ls -1 backups/prepwise-*.dump | wc -l)" -ge 2 ]
 
       - name: Prune dumps older than 14 days
         run: |
