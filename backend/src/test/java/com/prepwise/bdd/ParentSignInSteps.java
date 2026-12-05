@@ -95,7 +95,7 @@ public class ParentSignInSteps {
 		createParentAccount(name, email, UUID.randomUUID().toString());
 	}
 
-	// Strict so that "Sam's children are unchanged" and similar steps stay free for others.
+	// Strict, so that steps like "Sam's children are unchanged" stay free.
 	@Given("^(\\p{L}+)'s children are (\\p{L}+ in Year \\d+(?:(?:, | and )\\p{L}+ in Year \\d+)*)$")
 	public void childrenAre(String parent, String children) {
 		Long parentId = this.parentIds.get(parent);
@@ -109,8 +109,8 @@ public class ParentSignInSteps {
 		assertThat(count).as("children in '%s'", children).isPositive();
 	}
 
-	// The date and time decide; the day name is not checked because several scenarios
-	// say "Tuesday 21 October 2026", which is a Wednesday (raised for SM in SCRUM-32).
+	// The day name is ignored: scenarios say "Tuesday 21 October 2026" (a Wednesday).
+	// Raised for SM on PR #14.
 	@Given("^it is \\p{L}+ (\\d{1,2} \\p{L}+ \\d{4}) at (\\d{2}:\\d{2})$")
 	public void itIs(String date, String time) {
 		this.now = LocalDateTime.parse(date + " " + time, UK_TIME).atZone(UK).toInstant();

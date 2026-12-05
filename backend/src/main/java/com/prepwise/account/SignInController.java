@@ -75,7 +75,7 @@ class SignInController {
 
 	private void startSession(Authentication parent, HttpServletRequest request, HttpServletResponse response) {
 		if (request.getSession(false) != null) {
-			// Never carry an existing session id over into a signed-in session (fixation).
+			// Never reuse an existing session id once signed in (session fixation).
 			request.changeSessionId();
 		}
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
