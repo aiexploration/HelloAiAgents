@@ -23,6 +23,13 @@ class TopicTests {
 	}
 
 	@Test
+	void examStylesKeepExamStyleOrder() {
+		Set<ExamStyle> styles = Set.of(ExamStyle.ISEB, ExamStyle.GL, ExamStyle.CEM);
+		Topic topic = new Topic("maths-fractions", Subject.MATHS, "Fractions", 4, 7, styles);
+		assertThat(topic.examStyles()).containsExactly(ExamStyle.GL, ExamStyle.CEM, ExamStyle.ISEB);
+	}
+
+	@Test
 	void coversWhenYearIsInRangeAndStyleIsSharedReturnsTrue() {
 		Topic topic = new Topic("maths-ratio", Subject.MATHS, "Ratio", 5, 6, Set.of(ExamStyle.GL, ExamStyle.CEM));
 		assertThat(topic.covers(5, Set.of(ExamStyle.CEM, ExamStyle.ISEB))).isTrue();

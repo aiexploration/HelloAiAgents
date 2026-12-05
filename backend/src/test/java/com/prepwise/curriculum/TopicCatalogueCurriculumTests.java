@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class TopicCatalogueCurriculumTests {
 
-	private static final int MINIMUM = 8;
+	private static final int MINIMUM = 13;
 
 	private final TopicCatalogue catalogue = TopicCatalogue.load(new ClassPathResource("curriculum/topics.yaml"));
 
