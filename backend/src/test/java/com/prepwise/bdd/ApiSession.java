@@ -20,7 +20,7 @@ import java.util.List;
  * requests and sends the CSRF token the way the PWA does. One instance represents one
  * person at one device, so a fresh instance means nobody is signed in.
  */
-final class ApiSession {
+public final class ApiSession {
 
 	private static final String CSRF_COOKIE = "XSRF-TOKEN";
 
@@ -36,7 +36,7 @@ final class ApiSession {
 
 	private HttpResponse<String> lastResponse;
 
-	ApiSession(int port) {
+	public ApiSession(int port) {
 		this.baseUrl = "http://localhost:" + port;
 		this.client = HttpClient.newBuilder()
 			.cookieHandler(this.cookies)
@@ -50,7 +50,7 @@ final class ApiSession {
 	 * @param path the request path, for example {@code /api/parent/dashboard}
 	 * @return the response
 	 */
-	HttpResponse<String> get(String path) {
+	public HttpResponse<String> get(String path) {
 		return send(request(path).GET().build());
 	}
 
@@ -61,7 +61,7 @@ final class ApiSession {
 	 * @param json the JSON body
 	 * @return the response
 	 */
-	HttpResponse<String> postJson(String path, String json) {
+	public HttpResponse<String> postJson(String path, String json) {
 		return post(path, "application/json", BodyPublishers.ofString(json));
 	}
 
@@ -71,7 +71,7 @@ final class ApiSession {
 	 * @param path the request path
 	 * @return the response
 	 */
-	HttpResponse<String> post(String path) {
+	public HttpResponse<String> post(String path) {
 		return post(path, null, BodyPublishers.noBody());
 	}
 
@@ -79,7 +79,7 @@ final class ApiSession {
 	 * Return the most recent response received by this session.
 	 * @return the last response
 	 */
-	HttpResponse<String> lastResponse() {
+	public HttpResponse<String> lastResponse() {
 		if (this.lastResponse == null) {
 			throw new IllegalStateException("No request has been sent in this session yet");
 		}
